@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>K Trading Timer — Settings</title>
+    <link rel="icon" href="../assets/icon32.png" />
+    <link rel="stylesheet" href="../css/common.css" />
+    <link rel="stylesheet" href="settings.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <span class="logo" id="logo"></span>
+        <div>
+          <div class="brand-name">K TRADING TIMER</div>
+          <div class="brand-sub">Settings</div>
+        </div>
+      </div>
+      <div class="header-actions" style="margin-left: auto">
+        <span id="saved" class="saved" aria-live="polite"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="openSidebar">Open sidebar</button>
+        <a class="btn btn-ghost btn-sm" href="../dashboard/dashboard.html">Open dashboard</a>
+      </div>
+    </header>
+
+    <main class="settings">
+      <form id="form" novalidate>
+        <section class="panel">
+          <div class="panel-head"><h2>Display</h2></div>
+          <label class="field">
+            <span class="field-label">Time zone for all times</span>
+            <select name="displayTz" id="displayTz"></select>
+            <span class="field-help" id="tzHelp">Follows this computer's time zone by default.</span>
+          </label>
+          <div class="field">
+            <span class="field-label">Time format</span>
+            <div class="seg">
+              <label><input type="radio" name="hour12" value="false" /> 24-hour</label>
+              <label><input type="radio" name="hour12" value="true" /> 12-hour</label>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">Clicking the toolbar icon opens</span>
+            <div class="seg">
+              <label><input type="radio" name="actionOpens" value="popup" /> Popup</label>
+              <label><input type="radio" name="actionOpens" value="sidebar" /> Sidebar</label>
+            </div>
+            <span class="field-help">The sidebar stays docked beside your charts until you close it. Whichever you choose, the other is one click away from the header buttons.</span>
+          </div>
+          <div class="field">
+            <span class="field-label">Theme</span>
+            <div class="seg">
+              <label><input type="radio" name="theme" value="dark" /> Dark</label>
+              <label><input type="radio" name="theme" value="light" /> Light</label>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>Gold candles &amp; market hours</h2></div>
+          <label class="field">
+            <span class="field-label">Daily (D1) candle close</span>
+            <select name="dailyConvention" id="dailyConvention">
+              <option value="ny1700">New York 17:00 — Forex standard (default)</option>
+              <option value="utc0000">UTC midnight 00:00</option>
+              <option value="custom">Custom time and time zone</option>
+            </select>
+            <span class="field-help" id="d1Help">Most Forex brokers, including MT4/MT5 servers on GMT+2/GMT+3, close the day at 17:00 New York time.</span>
+          </label>
+          <div class="field-row" id="customRow">
+            <label class="field">
+              <span class="field-label">Custom close time</span>
+              <input class="input mono" type="time" name="customDailyTime" step="60" />
+            </label>
+            <label class="field">
+              <span class="field-label">In time zone</span>
+              <select name="customDailyTz" id="customDailyTz"></select>
+            </label>
+          </div>
+          <label class="field">
+            <span class="field-label">H4 candle alignment</span>
+            <span class="field-help" style="order: 3" id="h4Help">4-hour candles follow the New York 17:00 daily close.</span>
+            <select name="h4Alignment">
+              <option value="daily">Follows the daily close — matches TradingView and MT4/MT5 (default)</option>
+              <option value="utc">UTC-aligned: 00, 04, 08, 12, 16, 20 UTC</option>
+            </select>
+          </label>
+          <label class="check">
+            <input type="checkbox" name="goldDailyBreak" />
+            <span>Daily gold break 17:00–18:00 New York time</span>
+          </label>
+          <p class="field-help">Spot gold is treated as trading from Sunday 18:00 to Friday 17:00 New York time. Broker holidays, early closes and maintenance can differ; there is no live broker connection.</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>Notifications &amp; sound</h2></div>
+          <label class="check"><input type="checkbox" name="notificationsEnabled" /><span>Desktop notifications</span></label>
+          <label class="check"><input type="checkbox" name="soundEnabled" /><span>Alarm sound</span></label>
+          <label class="check"><input type="checkbox" name="badgeCountdown" /><span>Show the soonest alarm's countdown on the toolbar icon (e.g. “57m”), updating with the popup closed</span></label>
+          <div class="perm" id="perm"></div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm" id="testNotif">Send test notification</button>
+            <button type="button" class="btn btn-sm" id="testSound">Play test sound</button>
+          </div>
+          <label class="field">
+            <span class="field-label">Alert lead time</span>
+            <select name="leadMinutes">
+              <option value="1">1 minute before</option>
+              <option value="2">2 minutes before</option>
+              <option value="5">5 minutes before</option>
+              <option value="10">10 minutes before</option>
+            </select>
+            <span class="field-help">Used for candle-closing warnings and session-opening warnings.</span>
+          </label>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>Session times</h2></div>
+          <p class="field-help">Set each session's hours. <b>Local time</b> follows the centre's own clock, so daylight saving moves the times automatically. Pick <b>Fixed in my time zone</b> (or IST or UTC) to pin a session to the exact times you enter; they will not move when daylight saving changes. Changing the basis converts the times for you.</p>
+          <table class="sess-table">
+            <thead>
+              <tr><th>Show</th><th>Session</th><th>Opens</th><th>Closes</th><th>Times are in</th><th></th></tr>
+            </thead>
+            <tbody id="sessBody"></tbody>
+          </table>
+          <div class="btn-row end"><button type="button" class="btn btn-ghost btn-sm" id="resetSessions">Reset session times</button></div>
+          <label class="check"><input type="checkbox" name="showOverlaps" /><span>Show session overlaps (e.g. “London × New York 17:00–21:00 GST”)</span></label>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>Market session alerts</h2></div>
+          <label class="check"><input type="checkbox" name="sessionAlerts" /><span>Alert before each session opens, when it opens and when it closes; for the NYSE also when its first 30 minutes after the open are over</span></label>
+          <label class="check"><input type="checkbox" name="overlapAlerts" /><span>Alert when two sessions start and stop overlapping</span></label>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>USD red-folder news — ForexFactory</h2></div>
+          <label class="check"><input type="checkbox" name="newsEnabled" /><span>Load this week’s ForexFactory calendar automatically (every 3 hours)</span></label>
+          <label class="check"><input type="checkbox" name="newsAlerts" /><span>Alert before and at each USD red-folder release</span></label>
+          <label class="field">
+            <span class="field-label">Warn me before the release</span>
+            <select name="newsLeadMinutes">
+              <option value="5">5 minutes before</option>
+              <option value="10">10 minutes before</option>
+              <option value="15">15 minutes before</option>
+              <option value="30">30 minutes before</option>
+              <option value="60">60 minutes before</option>
+            </select>
+          </label>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm" id="newsRefresh">Refresh calendar now</button>
+            <span class="field-help" id="newsState"></span>
+          </div>
+          <p class="field-help">The calendar comes from ForexFactory’s public weekly feed (nfs.faireconomy.media). Only USD high-impact (red folder) events are kept; everything else in the file is ignored. Only that file is downloaded; nothing about you is sent. It covers the current week; next week’s events appear once ForexFactory publishes them, usually over the weekend. Times are converted to your time zone.</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>Candle closing alerts — XAUUSD</h2></div>
+          <table class="tf-table">
+            <thead>
+              <tr><th>Timeframe</th><th>Warn before close</th><th>At close</th></tr>
+            </thead>
+            <tbody id="tfBody"></tbody>
+          </table>
+          <p class="field-help" id="leadNote"></p>
+        </section>
+
+        <div class="btn-row end">
+          <button type="button" class="btn btn-ghost btn-sm" id="reset">Reset to defaults</button>
+        </div>
+      </form>
+    </main>
+    <script type="module" src="settings.js"></script>
+  </body>
+</html>

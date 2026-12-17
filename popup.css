@@ -1,0 +1,23 @@
+/* K Trading Timer — toolbar popup: one compact column. */
+html, body { width: 420px; }
+body { max-height: 600px; overflow-y: auto; scrollbar-width: thin; }
+.app-header { position: sticky; top: 0; z-index: 2; padding: 10px 12px; }
+.cmd-bar { margin: 10px 12px 4px; }
+.cmd-hint { margin: 0 14px 6px; }
+.app-main { padding: 4px 12px 12px; gap: 10px; }
+.brand-sub { display: none; }
+.sess-card { padding: 8px 9px; }
+.logo svg { width: 26px; height: 26px; }
+.brand-name { font-size: 12px; letter-spacing: 0.1em; }
+.clock-time { font-size: 14px; }
+.header-actions { gap: 0; }
+.icon-btn { width: 28px; height: 28px; }
+.sess-grid { gap: 6px; }
+.sess-times { font-size: 10.5px; }
+.sess-ist { font-size: 10.5px; }
+.count { font-size: 14px; }
+.flag { display: none; }
+/* Narrow: each overlap gets the pair on its own line, so long names never cut off. */
+.overlap { grid-template-columns: minmax(0, 1fr) auto; }
+.ov-pair { grid-column: 1 / -1; }
+.ov-when { grid-column: 1 / -1; text-align: left; }

@@ -1,0 +1,253 @@
+[
+ {
+  "title": "BusinessNZ Services Index",
+  "country": "NZD",
+  "date": "2026-12-13T16:30:00-05:00",
+  "impact": "Low",
+  "forecast": "",
+  "previous": "51.7"
+ },
+ {
+  "title": "Tankan Manufacturing Index",
+  "country": "JPY",
+  "date": "2026-12-13T18:50:00-05:00",
+  "impact": "Low",
+  "forecast": "26",
+  "previous": "24"
+ },
+ {
+  "title": "Tankan Non-Manufacturing Index",
+  "country": "JPY",
+  "date": "2026-12-13T18:50:00-05:00",
+  "impact": "Low",
+  "forecast": "35",
+  "previous": "35"
+ },
+ {
+  "title": "Rightmove HPI m/m",
+  "country": "GBP",
+  "date": "2026-12-13T19:01:00-05:00",
+  "impact": "Low",
+  "forecast": "",
+  "previous": "-1.8%"
+ },
+ {
+  "title": "CPI m/m",
+  "country": "CAD",
+  "date": "2026-12-14T08:30:00-05:00",
+  "impact": "High",
+  "forecast": "-0.4%",
+  "previous": "0.2%"
+ },
+ {
+  "title": "Median CPI y/y",
+  "country": "CAD",
+  "date": "2026-12-14T08:30:00-05:00",
+  "impact": "High",
+  "forecast": "2.1%",
+  "previous": "2.0%"
+ },
+ {
+  "title": "Trimmed CPI y/y",
+  "country": "CAD",
+  "date": "2026-12-14T08:30:00-05:00",
+  "impact": "High",
+  "forecast": "1.9%",
+  "previous": "1.8%"
+ },
+ {
+  "title": "Unemployment Rate",
+  "country": "GBP",
+  "date": "2026-12-15T02:00:00-05:00",
+  "impact": "High",
+  "forecast": "4.6%",
+  "previous": "4.6%"
+ },
+ {
+  "title": "Average Earnings Index 3m/y",
+  "country": "GBP",
+  "date": "2026-12-15T02:00:00-05:00",
+  "impact": "Medium",
+  "forecast": "3.4%",
+  "previous": "3.6%"
+ },
+ {
+  "title": "Core PPI m/m",
+  "country": "USD",
+  "date": "2026-12-15T08:30:00-05:00",
+  "impact": "High",
+  "forecast": "0.2%",
+  "previous": "0.3%"
+ },
+ {
+  "title": "PPI m/m",
+  "country": "USD",
+  "date": "2026-12-15T08:30:00-05:00",
+  "impact": "High",
+  "forecast": "-0.1%",
+  "previous": "0.3%"
+ },
+ {
+  "title": "BOC Gov Macklem Speaks",
+  "country": "CAD",
+  "date": "2026-12-15T14:20:00-05:00",
+  "impact": "Medium",
+  "forecast": "",
+  "previous": ""
+ },
+ {
+  "title": "CPI y/y",
+  "country": "GBP",
+  "date": "2026-12-16T02:00:00-05:00",
+  "impact": "High",
+  "forecast": "3.7%",
+  "previous": "3.6%"
+ },
+ {
+  "title": "French Flash Manufacturing PMI",
+  "country": "EUR",
+  "date": "2026-12-16T03:15:00-05:00",
+  "impact": "Medium",
+  "forecast": "47.9",
+  "previous": "47.9"
+ },
+ {
+  "title": "French Flash Services PMI",
+  "country": "EUR",
+  "date": "2026-12-16T03:15:00-05:00",
+  "impact": "Medium",
+  "forecast": "48.1",
+  "previous": "46.6"
+ },
+ {
+  "title": "Core Retail Sales m/m",
+  "country": "USD",
+  "date": "2026-12-16T08:30:00-05:00",
+  "impact": "High",
+  "forecast": "-0.1%",
+  "previous": "0.6%"
+ },
+ {
+  "title": "Retail Sales m/m",
+  "country": "USD",
+  "date": "2026-12-16T08:30:00-05:00",
+  "impact": "High",
+  "forecast": "0.0%",
+  "previous": "0.2%"
+ },
+ {
+  "title": "GDP q/q",
+  "country": "NZD",
+  "date": "2026-12-16T16:45:00-05:00",
+  "impact": "High",
+  "forecast": "0.5%",
+  "previous": "0.2%"
+ },
+ {
+  "title": "Employment Change",
+  "country": "AUD",
+  "date": "2026-12-16T19:30:00-05:00",
+  "impact": "High",
+  "forecast": "23.0K",
+  "previous": "-43.5K"
+ },
+ {
+  "title": "Unemployment Rate",
+  "country": "AUD",
+  "date": "2026-12-16T19:30:00-05:00",
+  "impact": "High",
+  "forecast": "4.9%",
+  "previous": "4.9%"
+ },
+ {
+  "title": "Monetary Policy Summary",
+  "country": "GBP",
+  "date": "2026-12-17T07:00:00-05:00",
+  "impact": "High",
+  "forecast": "",
+  "previous": ""
+ },
+ {
+  "title": "MPC Official Bank Rate Votes",
+  "country": "GBP",
+  "date": "2026-12-17T07:00:00-05:00",
+  "impact": "High",
+  "forecast": "5-0-4",
+  "previous": "9-0-0"
+ },
+ {
+  "title": "Official Bank Rate",
+  "country": "GBP",
+  "date": "2026-12-17T07:00:00-05:00",
+  "impact": "High",
+  "forecast": "4.25%",
+  "previous": "4.00%"
+ },
+ {
+  "title": "Main Refinancing Rate",
+  "country": "EUR",
+  "date": "2026-12-17T08:15:00-05:00",
+  "impact": "High",
+  "forecast": "2.90%",
+  "previous": "2.65%"
+ },
+ {
+  "title": "Monetary Policy Statement",
+  "country": "EUR",
+  "date": "2026-12-17T08:15:00-05:00",
+  "impact": "High",
+  "forecast": "",
+  "previous": ""
+ },
+ {
+  "title": "ECB Press Conference",
+  "country": "EUR",
+  "date": "2026-12-17T08:45:00-05:00",
+  "impact": "High",
+  "forecast": "",
+  "previous": ""
+ },
+ {
+  "title": "BOJ Policy Rate",
+  "country": "JPY",
+  "date": "2026-12-17T22:30:00-05:00",
+  "impact": "High",
+  "forecast": "<1.50%",
+  "previous": "<1.25%"
+ },
+ {
+  "title": "Monetary Policy Statement",
+  "country": "JPY",
+  "date": "2026-12-17T22:30:00-05:00",
+  "impact": "High",
+  "forecast": "",
+  "previous": ""
+ },
+ {
+  "title": "BOJ Press Conference",
+  "country": "JPY",
+  "date": "2026-12-18T01:30:00-05:00",
+  "impact": "High",
+  "forecast": "",
+  "previous": ""
+ },
+ {
+  "title": "",
+  "country": "USD",
+  "date": "2026-12-16T08:30:00-05:00",
+  "impact": "High"
+ },
+ {
+  "title": "Bank Holiday",
+  "country": "JPY",
+  "date": "2026-12-16",
+  "impact": "Holiday"
+ },
+ {
+  "title": "Broken date",
+  "country": "USD",
+  "date": "soon",
+  "impact": "High"
+ },
+ "not an object"
+]

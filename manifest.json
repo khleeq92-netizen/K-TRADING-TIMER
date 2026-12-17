@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "K Trading Timer",
+  "short_name": "K Timer",
+  "version": "1.1.0",
+  "description": "Forex sessions, XAUUSD candle closes and ForexFactory red-folder news in your own time zone, with trading alarms and news reminders.",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "assets/icon16.png",
+    "32": "assets/icon32.png",
+    "48": "assets/icon48.png",
+    "128": "assets/icon128.png"
+  },
+  "action": {
+    "default_title": "K Trading Timer",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "assets/icon16.png",
+      "32": "assets/icon32.png",
+      "48": "assets/icon48.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "options_page": "settings/settings.html",
+  "omnibox": {
+    "keyword": "kt"
+  },
+  "side_panel": {
+    "default_path": "sidepanel/sidepanel.html"
+  },
+  "permissions": [
+    "storage",
+    "alarms",
+    "notifications",
+    "offscreen",
+    "sidePanel"
+  ],
+  "host_permissions": [
+    "https://nfs.faireconomy.media/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

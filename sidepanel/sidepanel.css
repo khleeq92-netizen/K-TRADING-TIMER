@@ -1,0 +1,29 @@
+/* K Trading Timer — side panel: one fluid column, full height, any width. */
+html, body { min-width: 280px; }
+body { min-height: 100vh; }
+.app-header { position: sticky; top: 0; z-index: 2; padding: 10px 12px; flex-wrap: wrap; row-gap: 6px; }
+.brand-sub { display: none; }
+.logo svg { width: 26px; height: 26px; }
+.brand-name { font-size: 12px; letter-spacing: 0.1em; }
+.clock-time { font-size: 14px; }
+.header-actions { gap: 0; }
+.icon-btn { width: 28px; height: 28px; }
+.cmd-bar { margin: 10px 12px 4px; }
+.cmd-hint { margin: 0 14px 6px; }
+.app-main { padding: 4px 12px 12px; gap: 10px; }
+.sess-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 6px; }
+.sess-card { padding: 8px 9px; }
+.sess-times, .sess-ist { font-size: 10.5px; }
+.count { font-size: 14px; }
+.form-row { grid-template-columns: 70px minmax(0, 1fr) auto; }
+@media (max-width: 340px) {
+  .candle-head, .candle-row { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) auto; }
+  .tf-label { display: none; }
+  .form-row { grid-template-columns: 1fr 1fr; }
+  .form-row .btn { grid-column: 1 / -1; }
+}
+/* Narrow: each overlap gets the pair on its own line, so long names never cut off. */
+.overlap { grid-template-columns: minmax(0, 1fr) auto; }
+.ov-pair { grid-column: 1 / -1; }
+.ov-when { grid-column: 1 / -1; text-align: left; }
+.header-actions { margin-left: auto; }

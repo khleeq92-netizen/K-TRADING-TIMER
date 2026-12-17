@@ -1,0 +1,25 @@
+/* K Trading Timer — expanded dashboard: three columns on wide screens. */
+body { min-height: 100vh; }
+#app { max-width: 1440px; margin: 0 auto; }
+.app-header { padding: 14px 24px; }
+.logo svg { width: 36px; height: 36px; }
+.brand-name { font-size: 15px; }
+.clock-time { font-size: 20px; }
+.cmd-bar { margin: 16px 24px 4px; padding: 8px 8px 8px 14px; }
+.cmd-input { font-size: 14px; }
+.cmd-hint { margin: 0 26px 10px; }
+.app-main { padding: 4px 24px 24px; gap: 16px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+.panel { padding: 16px 18px; }
+.sess-grid { grid-template-columns: 1fr; }
+.count { font-size: 17px; }
+.c-count { font-size: 17px; }
+.candle-row { padding: 10px 2px 9px; }
+@media (max-width: 1100px) {
+  .app-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .app-main > :nth-child(2) { grid-column: 1 / -1; order: -1; }
+  .sess-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .app-main { grid-template-columns: 1fr; }
+  .app-header { flex-wrap: wrap; }
+}

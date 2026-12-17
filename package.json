@@ -1,0 +1,11 @@
+{
+  "name": "k-trading-timer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "K Trading Timer Chrome extension: development scripts only; the extension itself needs no build step.",
+  "scripts": {
+    "test": "node --test tests/logic.test.mjs",
+    "test:e2e": "node tests/e2e.mjs"
+  }
+}
