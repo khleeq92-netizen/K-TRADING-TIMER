@@ -254,3 +254,46 @@ button, input, select { font: inherit; color: inherit; }
 .tpl-preview[data-kind='error'] { color: var(--red); }
 .tpl-actions { display: flex; justify-content: flex-end; }
 .alarm-reminder .a-title::before { content: '🔔 '; }
+
+/* pre-trade checklist */
+.ck-dirs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.ck-dir { font: inherit; font-size: 12px; font-weight: 700; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--bg-2); color: var(--muted); cursor: pointer; }
+.ck-dir-buy.on { color: var(--green); border-color: var(--green); background: rgba(34, 197, 94, 0.12); }
+.ck-dir-sell.on { color: var(--red); border-color: var(--red); background: var(--red-soft); }
+.ck-progress { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px; }
+.ck-score { font-size: 20px; font-weight: 800; color: var(--muted); }
+.ck-progress .bar { height: 6px; }
+.ck-progress .bar-fill { background: #f59e0b; transition: width 0.25s ease; }
+.ck-grade { text-align: center; font-size: 15px; font-weight: 900; letter-spacing: 0.12em; padding: 9px 10px; border-radius: 10px; margin-bottom: 8px; background: var(--bg-2); color: var(--muted); border: 1px solid var(--line-2); }
+.ck-verdict { font-size: 11.5px; color: var(--muted); margin: 6px 0 10px; }
+.panel-checklist[data-grade='low'] .ck-grade { color: #fff; background: #b42318; border-color: #f04438; }
+.panel-checklist[data-grade='medium'] .ck-grade { color: #1f1300; background: #f59e0b; border-color: #fbbf24; }
+.panel-checklist[data-grade='high'] .ck-grade { color: #052e14; background: var(--green); border-color: #4ade80; box-shadow: 0 0 0 3px var(--green-soft); }
+.panel-checklist[data-grade='high'] { border-color: var(--green); }
+.panel-checklist[data-grade='low'] .ck-progress .bar-fill { background: #f04438; }
+.panel-checklist[data-grade='high'] .ck-progress .bar-fill { background: var(--green); }
+.panel-checklist[data-grade='high'] .ck-score { color: var(--green); }
+.ck-list { display: grid; gap: 5px; }
+.ck-item { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 10px; background: var(--card-2); border: 1px solid var(--line); }
+.ck-item.done { border-color: rgba(34, 197, 94, 0.5); }
+.ck-item.blocked { opacity: 0.55; }
+.ck-num { width: 20px; height: 20px; line-height: 20px; border-radius: 50%; text-align: center; font-size: 11px; font-weight: 800; background: var(--bg-2); color: var(--muted); border: 1px solid var(--line-2); }
+.ck-item.done .ck-num { background: var(--green); color: #06210f; border-color: var(--green); }
+.ck-item input[type='checkbox'] { width: 16px; height: 16px; accent-color: var(--green); margin: 0; cursor: pointer; }
+.ck-text { display: grid; gap: 1px; cursor: pointer; min-width: 0; }
+.ck-title { font-weight: 700; font-size: 12px; }
+.ck-help { font-size: 11px; color: var(--dim); }
+.ck-tf { font-size: 11px; padding: 3px 4px; border-radius: 6px; background: var(--bg-2); color: var(--text); border: 1px solid var(--line-2); max-width: 120px; }
+.ck-note { width: 100%; margin: 8px 0 0; font: inherit; font-size: 12px; padding: 6px 9px; border-radius: 8px; background: var(--bg-2); color: var(--text); border: 1px solid var(--line-2); }
+.ck-actions { display: flex; gap: 6px; margin-top: 8px; }
+.ck-log { display: grid; gap: 4px; margin-top: 8px; }
+.ck-log-head { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+.ck-log-row { display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: 11px; color: var(--muted); padding: 4px 8px; border-radius: 6px; background: var(--bg-2); }
+.ck-log-row.grade-high .ck-log-score { color: var(--green); }
+.ck-log-row.grade-medium .ck-log-score { color: #f59e0b; }
+.ck-log-row.grade-low .ck-log-score { color: #f04438; }
+.ck-log-dir { font-weight: 800; }
+.ck-log-dir.buy { color: var(--green); }
+.ck-log-dir.sell { color: var(--red); }
+.ck-log-score { margin-left: auto; font-weight: 700; }
+.ck-log-note { flex-basis: 100%; color: var(--dim); }

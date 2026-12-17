@@ -8,6 +8,23 @@ import { TIMEFRAMES, candleInfo, dailyRollover } from './candle-timer.js';
 import { goldStatus } from './market.js';
 import { parseCommand } from './commands.js';
 import { DEFAULT_SETTINGS, SETTINGS_KEY, loadSettings } from './settings-store.js';
+import {
+  CHECKLIST_KEY,
+  CHECKLIST_LOG_KEY,
+  HTF_OPTIONS,
+  LIQ_OPTIONS,
+  LTF_OPTIONS,
+  liqShort,
+  appendLog,
+  checklistItems,
+  evaluateChecklist,
+  logEntry,
+  logToCsv,
+  normalizeChecklist,
+  probabilityGrade,
+  toggleCheck,
+  verdictText,
+} from './checklist.js';
 import { NEWS_KEY, NEWS_LEADS, NEWS_TEMPLATES, followedNews, localInstant, templateById, templateInstant } from './news.js';
 import {
   NEW_YORK,
@@ -546,10 +563,130 @@ export async function mountApp(root, { mode = 'dashboard' } = {}) {
     modalBtn.focus();
   }
 
+
+  // ---------------- E. pre-trade checklist (the trader's own confirmations)
+  let checklist = normalizeChecklist(null);
+  let checklistLog = [];
+  const ckList = el('div', { class: 'ck-list' });
+  const ckScore = el('span', { class: 'ck-score mono' });
+  const ckBarFill = el('div', { class: 'bar-fill' });
+  const ckGrade = el('div', { class: 'ck-grade', role: 'status', 'aria-live': 'polite' });
+  const ckVerdict = el('div', { class: 'ck-verdict' });
+  const ckNote = el('input', { class: 'ck-note', type: 'text', maxlength: '200', placeholder: 'Note (optional), e.g. Asia low swept, London open', 'aria-label': 'Setup note' });
+  const ckLogList = el('div', { class: 'ck-log' });
+  const dirBtns = ['buy', 'sell'].map((d) =>
+    el('button', {
+      type: 'button',
+      class: `ck-dir ck-dir-${d}`,
+      'data-dir': d,
+      text: d === 'buy' ? '▲ Buy · demand' : '▼ Sell · supply',
+      onclick: () => saveChecklist({ ...checklist, direction: d, updatedAt: Date.now() }),
+    }),
+  );
+  const ckReset = el('button', { class: 'btn btn-ghost btn-sm', text: 'Reset', title: 'Untick everything for the next trade', onclick: () => saveChecklist({ ...checklist, checks: {}, note: '', updatedAt: Date.now() }) });
+  const ckLogBtn = el('button', {
+    class: 'btn btn-gold btn-sm',
+    text: 'Log this setup',
+    title: 'Save this check to your setup log',
+    onclick: async () => {
+      const entry = logEntry(checklist);
+      await chrome.storage.local.set({ [CHECKLIST_LOG_KEY]: appendLog(checklistLog, entry) });
+      hint(`Setup logged: ${probabilityGrade(evaluateChecklist(checklist)).label.toLowerCase()} (${entry.done}/${entry.total}).`, 'ok');
+    },
+  });
+  const ckCsvBtn = el('button', {
+    class: 'btn btn-ghost btn-sm',
+    text: 'Export CSV',
+    title: 'Download your setup log as a CSV file',
+    onclick: () => {
+      if (!checklistLog.length) return hint('The setup log is empty.', 'error');
+      const csv = logToCsv(checklistLog, (ts) => `${formatDay(ts, settings.displayTz)} ${fmt(ts, false)} ${zl(ts)}`);
+      const a = el('a', { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), download: 'k-trading-timer-setups.csv' });
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    },
+  });
+  ckNote.addEventListener('change', () => saveChecklist({ ...checklist, note: ckNote.value, updatedAt: Date.now() }));
+  const checklistSection = el(
+    'section',
+    { class: 'panel panel-checklist', 'aria-labelledby': 'sec-checklist' },
+    el('div', { class: 'panel-head' }, el('h2', { id: 'sec-checklist', text: 'Pre-Trade Checklist' }), el('span', { class: 'panel-tag', text: 'XAUUSD' }), el('div', { class: 'panel-actions' }, ckReset)),
+    el('div', { class: 'ck-dirs', role: 'group', 'aria-label': 'Trade direction' }, ...dirBtns),
+    ckGrade,
+    el('div', { class: 'ck-progress' }, ckScore, el('div', { class: 'bar' }, ckBarFill)),
+    ckVerdict,
+    ckList,
+    ckNote,
+    el('div', { class: 'ck-actions' }, ckLogBtn, ckCsvBtn),
+    ckLogList,
+  );
+
+  async function saveChecklist(next) {
+    checklist = normalizeChecklist(next);
+    renderChecklist();
+    await chrome.storage.local.set({ [CHECKLIST_KEY]: checklist });
+  }
+
+  function renderChecklist() {
+    const s = checklist;
+    const r = evaluateChecklist(s);
+    dirBtns.forEach((b) => b.classList.toggle('on', b.dataset.dir === s.direction));
+    ckScore.textContent = `${r.done}/${r.total}`;
+    ckBarFill.style.width = `${(r.done / r.total) * 100}%`;
+    const g = probabilityGrade(r);
+    checklistSection.dataset.grade = g.level;
+    ckGrade.textContent = g.label;
+    ckVerdict.textContent = verdictText(r);
+    if (document.activeElement !== ckNote) ckNote.value = s.note;
+    const items = checklistItems(s.direction);
+    ckList.replaceChildren(
+      ...items.map((it, i) => {
+        const checked = !!s.checks[it.id];
+        const blocked = it.needs && !s.checks[it.needs];
+        const needNo = it.needs ? items.findIndex((x) => x.id === it.needs) + 1 : 0;
+        const box = el('input', { type: 'checkbox', id: `ck-${it.id}`, 'data-id': it.id });
+        box.checked = checked;
+        box.disabled = !!blocked;
+        box.addEventListener('change', () => saveChecklist(toggleCheck(checklist, it.id, box.checked)));
+        let picker = null;
+        if (it.option) {
+          const opts = { htf: HTF_OPTIONS, liq: LIQ_OPTIONS, ltf: LTF_OPTIONS }[it.option];
+          const label = { htf: 'Zone timeframe', liq: 'Liquidity taken', ltf: 'CISD timeframe' }[it.option];
+          picker = el('select', { class: `ck-tf ck-tf-${it.option} mono`, 'aria-label': label }, ...opts.map((o) => el('option', { value: o, text: it.option === 'liq' ? liqShort(o) : o })));
+          picker.value = s[it.option];
+          picker.addEventListener('change', () => saveChecklist({ ...checklist, [it.option]: picker.value, updatedAt: Date.now() }));
+        }
+        return el(
+          'div',
+          { class: `ck-item${checked ? ' done' : ''}${blocked ? ' blocked' : ''}` },
+          el('span', { class: 'ck-num', text: String(i + 1) }),
+          box,
+          el('label', { for: `ck-${it.id}`, class: 'ck-text' }, el('span', { class: 'ck-title', text: it.title }), el('span', { class: 'ck-help', text: blocked ? `Tick ${needNo} (UHV candle) first.` : it.help })),
+          picker,
+        );
+      }),
+    );
+    const shown = checklistLog.slice(0, mode === 'dashboard' ? 5 : 3);
+    ckLogList.replaceChildren(
+      ...(shown.length ? [el('div', { class: 'ck-log-head', text: `Setup log (${checklistLog.length})` })] : []),
+      ...shown.map((e) =>
+        el(
+          'div',
+          { class: `ck-log-row grade-${e.grade || probabilityGrade(e).level}` },
+          el('span', { class: 'mono', text: `${relativeDay(e.at, Date.now(), settings.displayTz)} ${fmt(e.at, false)}` }),
+          el('span', { class: `ck-log-dir ${e.direction}`, text: e.direction === 'sell' ? 'SELL' : 'BUY' }),
+          el('span', { class: 'mono', text: `${e.htf} zone · ${e.liq ? `${liqShort(e.liq)} liq · ` : ''}${e.ltf} CISD` }),
+          el('span', { class: 'ck-log-score mono', text: `${{ high: 'HIGH', medium: 'MED', low: 'LOW', none: '-' }[e.grade || probabilityGrade(e).level]} ${e.done}/${e.total}` }),
+          e.note ? el('span', { class: 'ck-log-note', text: e.note }) : null,
+        ),
+      ),
+    );
+  }
+
   buildSessions();
 
   // ---------------- assemble
-  const main = el('main', { class: `app-main mode-${mode}` }, sessionsSection, goldSection, el('div', { class: 'col-stack' }, newsSection, alarmsSection));
+  const main = el('main', { class: `app-main mode-${mode}` }, sessionsSection, el('div', { class: 'col-stack' }, goldSection, checklistSection), el('div', { class: 'col-stack' }, newsSection, alarmsSection));
   root.replaceChildren(header, cmdForm, cmdHint, main, modal);
 
   // ---------------- alarms rendering
@@ -696,6 +833,12 @@ export async function mountApp(root, { mode = 'dashboard' } = {}) {
     alarms = Array.isArray(got[ALARMS_KEY]) ? got[ALARMS_KEY] : [];
     renderAlarms();
   }
+  async function loadChecklist() {
+    const got = await chrome.storage.local.get([CHECKLIST_KEY, CHECKLIST_LOG_KEY]);
+    checklist = normalizeChecklist(got[CHECKLIST_KEY]);
+    checklistLog = Array.isArray(got[CHECKLIST_LOG_KEY]) ? got[CHECKLIST_LOG_KEY] : [];
+    renderChecklist();
+  }
   async function loadNews() {
     const got = await chrome.storage.local.get(NEWS_KEY);
     news = got[NEWS_KEY] || { events: [], fetchedAt: null, error: null };
@@ -712,6 +855,11 @@ export async function mountApp(root, { mode = 'dashboard' } = {}) {
       renderAlarms();
       renderNews();
       if (tplBox.open) updateTpl();
+    }
+    if (changes[CHECKLIST_KEY] || changes[CHECKLIST_LOG_KEY]) {
+      if (changes[CHECKLIST_KEY]) checklist = normalizeChecklist(changes[CHECKLIST_KEY].newValue);
+      if (changes[CHECKLIST_LOG_KEY]) checklistLog = changes[CHECKLIST_LOG_KEY].newValue || [];
+      renderChecklist();
     }
     if (changes[NEWS_KEY]) {
       news = changes[NEWS_KEY].newValue || { events: [], fetchedAt: null, error: null };
@@ -735,6 +883,7 @@ export async function mountApp(root, { mode = 'dashboard' } = {}) {
 
   await loadAlarms();
   await loadNews();
+  await loadChecklist();
   // An alarm that expired while no page was open still gets its alert here.
   const pending = alarms.filter((a) => a.status === 'fired').sort((a, b) => (b.firedAt || 0) - (a.firedAt || 0))[0];
   if (pending) showModal(pending);

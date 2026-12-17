@@ -84,6 +84,28 @@ Each alarm has its own ✕ delete button. **Clear all** asks you to click a seco
 - **Alerts:** a warning 5, 10, 15 (default), 30 or 60 minutes before and an alert at the release. Releases at the same minute (CPI m/m and Core CPI m/m) share one notification, with forecast and previous. Each alert is recorded before it is shown, so it fires once; one missed while the computer slept is skipped after 2 minutes.
 - **Reminders:** 🔔 on a news row, or a template, creates alarms in the Custom Alarms list (one before and one at the release), so they also show on the toolbar countdown and survive restarts.
 
+## Pre-trade checklist
+
+A panel in the popup, sidebar and dashboard for checking a setup before entry. Pick **Buy (demand)** or **Sell (supply)** and the wording mirrors:
+
+1. Price is in a higher-timeframe demand (supply) zone. Zone timeframe: M15, H1, H4, D1 or W1.
+2. Price has taken sell-side (buy-side) liquidity: session, previous swing, previous day or previous week.
+3. Bullish (bearish) CISD on a lower timeframe: M1, M3, M5 or M15.
+4. Ultra-high-volume (UHV) candle in the setup.
+5. The UHV candle's low (high) is already swept.
+6. A bullish (bearish) candle closed above the UHV candle's high (below its low).
+
+Points 5 and 6 unlock once point 4 is ticked, and unticking 4 clears them. The grade updates as you tick:
+
+| Ticked | Grade |
+| --- | --- |
+| 5 or 6 | HIGH PROBABILITY (green) |
+| 3 or 4 | MEDIUM PROBABILITY (amber) |
+| 1 or 2 | LOW PROBABILITY (red) |
+| 0 | NO SETUP YET |
+
+**Reset** clears the ticks for the next trade. **Log this setup** saves the time, direction, choices, score, grade and an optional note (newest 50 kept), and **Export CSV** downloads the log. Everything is stored in the browser only.
+
 ## How times are calculated
 
 All times are worked out from the current time each second, never by counting down a stored number.
@@ -172,13 +194,14 @@ k-trading-timer/
 │   ├── commands.js          "/timer …" parser
 │   ├── alarm-manager.js     Custom alarms: storage + chrome.alarms, idempotent firing, recovery
 │   ├── notifications.js     Notifications, sound, opening the dashboard
+│   ├── checklist.js         Pre-trade checklist: items, probability grade, setup log, CSV
 │   ├── settings-store.js    Defaults and persistence
 │   ├── sound.js             Synthesised tones (no audio files)
 │   └── ui.js                Shared popup/dashboard UI
 ├── assets/icon16/32/48/128.png
 └── tests/
-    ├── logic.test.mjs       54 unit tests (node --test)
-    └── e2e.mjs              100 checks in real Chromium with the extension loaded (India and Dubai computers)
+    ├── logic.test.mjs       61 unit tests (node --test)
+    └── e2e.mjs              115 checks in real Chromium with the extension loaded (India and Dubai computers)
 ```
 
 ### Manifest V3 limits and how they are handled
@@ -209,7 +232,7 @@ The end-to-end test needs Playwright with Chromium installed.
 
 ### Results of the last run
 
-**Unit tests: 54/54 passed** (run with the computer in UTC and in Dubai). The news tests use `tests/fixtures/ff-calendar-sample.json`, a trimmed copy of the live ForexFactory feed downloaded on 15 Dec 2026, plus malformed entries the parser must drop. Covered:
+**Unit tests: 61/61 passed** (run with the computer in UTC and in Dubai). The news tests use `tests/fixtures/ff-calendar-sample.json`, a trimmed copy of the live ForexFactory feed downloaded on 15 Dec 2026, plus malformed entries the parser must drop. Covered:
 
 - **Candle closes:** M1, M3, M5, M15, H1 and H4, and candles that start exactly on a boundary. H4 is checked against the TradingView case reported on 15 Dec: at 18:33:26 IST the next close is 19:30 IST, 56:34 away. The optional UTC alignment and the switch-over of older installs are tested too.
 - **D1 New York rollover:** winter and summer, the US spring-forward weekend (8 Mar 2026) and fall-back weekend (1 Nov 2026), and the UTC and custom conventions.
@@ -229,7 +252,7 @@ The end-to-end test needs Playwright with Chromium installed.
 - **Commands:** the `/timer` parser.
 - **Alerts:** grouping and de-duplication, warnings skipped when the lead is too long, and session alert text.
 
-**Browser test, real Chromium, extension loaded: 100/100 checks passed.** News checks serve a ForexFactory-format feed locally (so the test never depends on the network): only USD red-folder events are kept and listed, the 5-minute warning notification fires on time and once, 🔔 creates two reminders, and the NFP template on 8 Jan 2027 sets 18:45 and 19:00 IST. The main run uses a computer set to India time; a second run uses a computer set to Dubai time, with no settings changed, and checks the popup shows 17:03 GST, H4 18:00 GST, D1 02:00 GST, New York 17:00–02:00 GST and the Automatic option in Settings. Covered:
+**Browser test, real Chromium, extension loaded: 115/115 checks passed.** Checklist checks tick the real boxes and confirm LOW at 1, MEDIUM at 3 and 4, HIGH at 5 and 6, the locked sweep/close boxes, live sync to the popup, the saved log entry, Sell wording and Reset. News checks serve a ForexFactory-format feed locally (so the test never depends on the network): only USD red-folder events are kept and listed, the 5-minute warning notification fires on time and once, 🔔 creates two reminders, and the NFP template on 8 Jan 2027 sets 18:45 and 19:00 IST. The main run uses a computer set to India time; a second run uses a computer set to Dubai time, with no settings changed, and checks the popup shows 17:03 GST, H4 18:00 GST, D1 02:00 GST, New York 17:00–02:00 GST and the Automatic option in Settings. Covered:
 
 - **Rendering:** the popup and dashboard draw correctly, with no script errors.
 - **Alarm management:**

@@ -651,3 +651,91 @@ test('news templates: usual New York times converted, DST included', () => {
   assert.equal(localInstant('2026-12-18', '19:00', 'Asia/Kolkata'), Z('2026-12-18T13:30:00Z'));
   assert.equal(localInstant('2026-12-18', '25:00', 'Asia/Kolkata'), null);
 });
+
+// ---------------------------------------------------------------- pre-trade checklist
+import {
+  appendLog as ckAppendLog,
+  checklistItems,
+  evaluateChecklist,
+  logEntry as ckLogEntry,
+  logToCsv as ckLogToCsv,
+  normalizeChecklist,
+  probabilityGrade,
+  toggleCheck,
+  verdictText,
+} from '../js/checklist.js';
+
+test('probability: 5-6 = high, 3-4 = medium, 1-2 = low, 0 = none', () => {
+  const ids = ['zone', 'liquidity', 'cisd', 'uhv', 'swept', 'close'];
+  const levels = [];
+  for (let n = 0; n <= 6; n++) {
+    let s = null;
+    for (const id of ids.slice(0, n)) s = toggleCheck(s, id, true);
+    levels.push(probabilityGrade(evaluateChecklist(s)).level);
+  }
+  assert.deepEqual(levels, ['none', 'low', 'low', 'medium', 'medium', 'high', 'high']);
+});
+
+test('checklist has the six confirmations in order, liquidity second', () => {
+  const ids = checklistItems('buy').map((i) => i.id);
+  assert.deepEqual(ids, ['zone', 'liquidity', 'cisd', 'uhv', 'swept', 'close']);
+});
+
+test('checklist wording mirrors for buy and sell', () => {
+  const buy = checklistItems('buy').map((i) => i.title).join(' | ');
+  const sell = checklistItems('sell').map((i) => i.title).join(' | ');
+  assert.match(buy, /DEMAND/);
+  assert.match(buy, /sell-side liquidity/);
+  assert.match(buy, /LOW is already swept/);
+  assert.match(buy, /bullish candle closed ABOVE the UHV candle's HIGH/);
+  assert.match(sell, /SUPPLY/);
+  assert.match(sell, /buy-side liquidity/);
+  assert.match(sell, /HIGH is already swept/);
+  assert.match(sell, /bearish candle closed BELOW the UHV candle's LOW/);
+});
+
+test('checklist is valid only when all six are ticked', () => {
+  let s = normalizeChecklist(null);
+  assert.deepEqual(evaluateChecklist(s), { done: 0, total: 6, ok: false, missing: [1, 2, 3, 4, 5, 6] });
+  for (const id of ['zone', 'liquidity', 'cisd', 'uhv', 'swept']) s = toggleCheck(s, id, true);
+  const r = evaluateChecklist(s);
+  assert.equal(r.ok, false);
+  assert.deepEqual(r.missing, [6]);
+  assert.equal(verdictText(r), '5 of 6 met · missing 6.');
+  s = toggleCheck(s, 'close', true);
+  assert.equal(evaluateChecklist(s).ok, true);
+  assert.equal(verdictText(evaluateChecklist(s)), 'All 6 confirmations met.');
+});
+
+test('sweep and close checks need the UHV candle check', () => {
+  let s = toggleCheck(null, 'swept', true);
+  assert.equal(s.checks.swept, undefined, 'cannot tick sweep before UHV');
+  s = toggleCheck(s, 'uhv', true);
+  s = toggleCheck(s, 'swept', true);
+  s = toggleCheck(s, 'close', true);
+  assert.equal(evaluateChecklist(s).done, 3);
+  s = toggleCheck(s, 'uhv', false);
+  assert.deepEqual(s.checks, {}, 'unticking UHV clears its dependents');
+});
+
+test('checklist state from storage is cleaned', () => {
+  const s = normalizeChecklist({ direction: 'x', checks: { zone: true, bogus: true, cisd: 'yes' }, htf: 'H7', liq: 'PDH/PDL', ltf: 'M3', note: 5 });
+  assert.equal(s.direction, 'buy');
+  assert.deepEqual(s.checks, { zone: true });
+  assert.equal(s.htf, 'H4');
+  assert.equal(s.liq, 'PDH/PDL');
+  assert.equal(s.ltf, 'M3');
+  assert.equal(s.note, '');
+});
+
+test('setup log keeps the newest 50 and exports CSV', () => {
+  let log = [];
+  for (let i = 0; i < 55; i++) log = ckAppendLog(log, { at: i, direction: 'buy', htf: 'H4', liq: 'Session', ltf: 'M5', done: 6, total: 6, ok: true, note: '' });
+  assert.equal(log.length, 50);
+  assert.equal(log[0].at, 54);
+  const e = ckLogEntry({ direction: 'sell', checks: { zone: true, liquidity: true }, htf: 'D1', liq: 'PWH/PWL', ltf: 'M3', note: 'NY "open"' }, 1000);
+  assert.deepEqual({ ...e }, { at: 1000, direction: 'sell', htf: 'D1', liq: 'PWH/PWL', ltf: 'M3', done: 2, total: 6, ok: false, grade: 'low', note: 'NY "open"' });
+  const csv = ckLogToCsv([e], () => 'Thu 17 Dec 20:00 IST');
+  assert.equal(csv.split('\r\n')[0], '"Time","Direction","HTF zone","Liquidity taken","LTF CISD","Confirmations","Probability","Note"');
+  assert.equal(csv.split('\r\n')[1], '"Thu 17 Dec 20:00 IST","Sell","D1","Previous week","M3","2/6","Low","NY ""open"""');
+});

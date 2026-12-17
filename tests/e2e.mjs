@@ -117,10 +117,10 @@ try {
     return l && l.some((a) => a.title === 'CPI') ? l : null;
   });
   const cpi = list && list.find((a) => a.title === 'CPI');
-  check('12. "/timer 15m CPI" creates a 15-minute alarm titled CPI', cpi && cpi.durationMs === 900000 && cpi.status === 'active' && cpi.expiresAt - cpi.createdAt === 900000);
+  check('12. "/timer 15m CPI" creates a 15-minute alarm titled CPI', cpi && cpi.durationMs === 900000 && cpi.status === 'active' && cpi.expiresAt - cpi.createdAt === 900000, JSON.stringify(cpi));
   const scheduled = (await alarmsApi(sw)).find((a) => a.name === `kt-alarm:${cpi?.id}`);
   check('12. the alarm is scheduled with chrome.alarms at its absolute expiry', scheduled && Math.abs(scheduled.scheduledTime - cpi.expiresAt) < 5, scheduled ? `scheduled ${scheduled.scheduledTime - cpi.expiresAt} ms from expiry` : 'not found: ' + JSON.stringify((await alarmsApi(sw)).map((a) => a.name)) + ' stored: ' + JSON.stringify(list.map((a) => [a.id, a.title])));
-  check('12. popup confirms the command', /CPI: 15 minutes timer started/.test(await popup.locator('.cmd-hint').textContent()));
+  check('12. popup confirms the command', await waitFor(async () => /CPI: 15 minutes timer started/.test(await popup.locator('.cmd-hint').textContent()), 3000), await popup.locator('.cmd-hint').textContent());
   await popup.waitForSelector('.alarm .a-title');
   check('12. the alarm appears in the list with a countdown', /^1[45]:\d\d$/.test((await popup.locator('.alarm-active .a-count').first().textContent()).trim()));
 
@@ -190,6 +190,44 @@ try {
   await dash.waitForSelector('.candle-row');
   await dash.evaluate(() => chrome.runtime.sendMessage({ type: 'kt:clear' }));
   check('badge clears when no alarms remain', await waitFor(async () => (await sw.evaluate(() => chrome.action.getBadgeText({}))) === ''));
+
+  // ---------------------------------------------------------------- pre-trade checklist
+  {
+    await dash.waitForSelector('.panel-checklist .ck-item');
+    const grade = () => dash.locator('.ck-grade').textContent();
+    const titles = await dash.locator('.ck-title').allTextContents();
+    check('checklist: dashboard shows 6 confirmations, liquidity second', titles.length === 6 && /sell-side liquidity/.test(titles[1]) && /DEMAND/.test(titles[0]), titles.join(' | '));
+    check('checklist: starts at 0/6 with "NO SETUP YET"', (await dash.locator('.ck-score').textContent()) === '0/6' && (await grade()) === 'NO SETUP YET');
+    check('checklist: sweep and close boxes are locked until the UHV box is ticked', (await dash.locator('#ck-swept').isDisabled()) && (await dash.locator('#ck-close').isDisabled()));
+    await dash.check('#ck-zone');
+    check('checklist: 1 ticked = LOW PROBABILITY', (await grade()) === 'LOW PROBABILITY');
+    await dash.selectOption('.ck-tf-liq', 'PDH/PDL');
+    await dash.check('#ck-liquidity');
+    await dash.check('#ck-cisd');
+    check('checklist: 3 ticked = MEDIUM PROBABILITY', (await grade()) === 'MEDIUM PROBABILITY');
+    await dash.check('#ck-uhv');
+    check('checklist: 4 ticked = MEDIUM PROBABILITY', (await grade()) === 'MEDIUM PROBABILITY');
+    await dash.check('#ck-swept');
+    check('checklist: 5 ticked = HIGH PROBABILITY', (await grade()) === 'HIGH PROBABILITY');
+    await dash.check('#ck-close');
+    check('checklist: 6 ticked = HIGH PROBABILITY, 6/6, all met', (await grade()) === 'HIGH PROBABILITY' && (await dash.locator('.ck-score').textContent()) === '6/6' && /All 6 confirmations met/.test(await dash.locator('.ck-verdict').textContent()));
+    const stored = await storage(sw, 'kt_checklist');
+    check('checklist: ticks and the liquidity choice are saved', stored && Object.keys(stored.checks).length === 6 && stored.liq === 'PDH/PDL');
+    check('checklist: the popup shows the same 6/6 live', await waitFor(async () => (await popup.locator('.ck-score').textContent()) === '6/6'));
+    await dash.fill('.ck-note', 'Asia low swept');
+    await dash.locator('.ck-note').press('Tab');
+    await dash.click('.ck-actions .btn-gold');
+    const log = await waitFor(async () => (await storage(sw, 'kt_checklist_log')) || null);
+    check('checklist: "Log this setup" saves a high-probability entry with the note', Array.isArray(log) && log[0].grade === 'high' && log[0].note === 'Asia low swept' && log[0].liq === 'PDH/PDL', JSON.stringify(log && log[0]));
+    check('checklist: the log row shows HIGH 6/6', /HIGH 6\/6/.test(await dash.locator('.ck-log-row').first().textContent()));
+    await dash.screenshot({ path: path.join(SHOTS, 'checklist-dashboard.png') });
+    await dash.uncheck('#ck-uhv');
+    check('checklist: unticking UHV also clears sweep and close (3 left = MEDIUM)', (await dash.locator('.ck-score').textContent()) === '3/6' && (await grade()) === 'MEDIUM PROBABILITY');
+    await dash.click('.ck-dir-sell');
+    check('checklist: Sell switches the wording to SUPPLY / buy-side / HIGH swept', /SUPPLY/.test(await dash.locator('.ck-title').first().textContent()) && /buy-side liquidity/.test(await dash.locator('.ck-title').nth(1).textContent()));
+    await dash.click('.panel-checklist .panel-actions .btn');
+    check('checklist: Reset clears every tick', (await dash.locator('.ck-score').textContent()) === '0/6' && (await grade()) === 'NO SETUP YET');
+  }
 
   // ---------------------------------------------------------------- news: ForexFactory calendar (served locally)
   {
@@ -299,8 +337,8 @@ try {
     const l = await storage(sw, 'kt_alarms');
     return l && l.find((a) => a.id === fired.id && a.status === 'dismissed');
   });
-  const n2 = await notifs(sw);
-  check('Dismiss marks it seen and clears its notification', dismissed && !n2[`kt-alarm:${fired.id}`]);
+  const cleared = await waitFor(async () => !(await notifs(sw))[`kt-alarm:${fired.id}`], 3000);
+  check('Dismiss marks it seen and clears its notification', dismissed && cleared);
 
   // ---------------------------------------------------------------- duplicates
   await sw.evaluate((aid) => chrome.alarms.create(`kt-alarm:${aid}`, { when: Date.now() + 100 }), fired.id);
